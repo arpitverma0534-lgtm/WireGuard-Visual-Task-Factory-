@@ -1,1 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WireGuard — Visual Task Factory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #090d16; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .panel { background: #111827; border: 1px solid #1f2937; }
+    .chip { background: #1e293b; border: 1px solid #334155; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
 
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">WireGuard <span class="text-slate-400 font-normal">| Visual Task Factory</span></h1>
+        </div>
+        <p class="text-[11px] text-slate-400">Industrial Circuit-Tracing Benchmark • Deterministic BFS Verification • Anti-Shortcut Audit</p>
+      </div>
+      <span class="text-[11px] font-mono px-2.5 py-1 rounded-full chip text-cyan-300">Team Arptech • Track 2</span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- Step 1 & 2 Controls -->
+    <div class="grid md:grid-cols-2 gap-4">
+      <!-- Generator -->
+      <section class="panel rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">1. Graph-First Schematic Factory</h2>
+          <span id="genBadge" class="text-xs font-mono text-slate-400">0 tasks</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Random Seed</label>
+            <input id="seedInput" type="number" value="2026" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Tasks per Level (×4 Levels)</label>
+            <select id="perLevelInput" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="3">3/level (12 Quick)</option>
+              <option value="5" selected>5/level (20 Standard)</option>
+              <option value="8">8/level (32 Full)</option>
+            </select>
+          </div>
+        </div>
+        <button id="generateBtn" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+          Generate Verified Task Suite
+        </button>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          4-Level Difficulty Ladder: <b>L1</b> Baseline → <b>L2</b> Jump Bridges → <b>L3</b> Multi-Hop Switch Traps → <b>L4</b> Adversarial Monochrome. Exact ground truths computed via deterministic BFS.
+        </p>
+      </section>
+
+      <!-- Evaluator -->
+      <section class="panel rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Multi-Model & Blind Evaluator</h2>
+          <span id="evalStatus" class="text-xs font-mono text-slate-400">Idle</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Gemini API Key (Browser Only)</label>
+            <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Frontier Vision Model</label>
+            <select id="modelInput" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+              <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="evalVisionBtn" disabled class="py-2.5 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold text-xs sm:text-sm transition">
+            Run Vision Model
+          </button>
+          <button id="evalBlindBtn" disabled class="py-2.5 px-2 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-40 text-slate-950 font-bold text-xs sm:text-sm transition">
+            Run Blind Baseline
+          </button>
+        </div>
+        <button id="stopBtn" class="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs hidden">
+          Stop Evaluation
+        </button>
+        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-emerald-400 h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="evalLog" class="text-[11px] font-mono text-slate-400 truncate">Run multiple models on the same seed to compare side-by-side.</p>
+      </section>
+    </div>
+
+    <!-- Analytics & Exports -->
+    <section class="panel rounded-xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Benchmark Analytics & Pitch Deck Exports</h2>
+        <div class="flex flex-wrap gap-2">
+          <button id="dlTasksBtn" disabled class="px-3 py-1.5 rounded-lg chip text-xs font-medium text-slate-200 hover:border-cyan-400 disabled:opacity-40">tasks.json</button>
+          <button id="dlResultsBtn" disabled class="px-3 py-1.5 rounded-lg chip text-xs font-medium text-slate-200 hover:border-emerald-400 disabled:opacity-40">evaluation_results.json</button>
+          <button id="dlChartBtn" disabled class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold disabled:opacity-40">Benchmark PNG (PPT)</button>
+        </div>
+      </div>
+
+      <!-- Model Summary Cards -->
+      <div id="modelCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 col-span-2 sm:col-span-4 text-xs text-slate-500">
+          Run Vision Model & Blind Text-Only Baseline to populate head-to-head accuracy metrics.
+        </div>
+      </div>
+
+      <!-- Decay Curve + Failure Taxonomy -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 space-y-2">
+          <div class="text-xs font-semibold text-slate-300">Difficulty-Ladder Accuracy Decay (L1 → L4)</div>
+          <div id="decayTable" class="text-xs text-slate-500">No evaluations run yet.</div>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 space-y-2">
+          <div class="text-xs font-semibold text-slate-300">Automated Failure Taxonomy (Vision Errors)</div>
+          <div id="taxonomyBars" class="space-y-2 text-xs text-slate-500">No vision errors recorded yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task & Failure Inspector -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">4. Task & Failure Inspector</h2>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button id="globalOverlayBtn" class="px-2.5 py-1 rounded-md chip text-emerald-300 font-semibold border-emerald-500/40">
+            Overlay BFS Path: OFF
+          </button>
+          <select id="levelFilter" class="rounded-md bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-200">
+            <option value="all">All Levels</option>
+            <option value="1">Level 1: Baseline</option>
+            <option value="2">Level 2: Jumps</option>
+            <option value="3">Level 3: Multi-Hop</option>
+            <option value="4">Level 4: Monochrome</option>
+          </select>
+          <select id="statusFilter" class="rounded-md bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-200">
+            <option value="all">All Status</option>
+            <option value="fail">Failed Only</option>
+            <option value="pass">Passed Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="taskGrid" class="grid md:grid-cols-2 gap-4">
+        <div class="panel rounded-xl p-6 text-center text-sm text-slate-400 md:col-span-2">
+          Tap <b>Generate Verified Task Suite</b> above to synthesize CAD wiring schematics.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="workCanvas" width="1200" height="720" class="hidden"></canvas>
+  <canvas id="exportCanvas" width="1400" height="760" class="hidden"></canvas>
+
+  <script>
+    // --- Seeded PRNG (Mulberry32) ---
+    function createRNG(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+    function shuffle(rng, arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // --- Grid Geometry (5 rows x 7 cols) ---
+    const ROWS = 5, COLS = 7;
+    const OUT_ROWS = [0, 1, 3, 4];
+    const OUT_META = [
+      { id: "OUT-1", name: "MOTOR", row: 0 },
+      { id: "OUT-2", name: "VALVE", row: 1 },
+      { id: "OUT-3", name: "ALARM", row: 3 },
+      { id: "OUT-4", name: "PUMP",  row: 4 }
+    ];
+    const ROW_Y = [156, 274, 392, 510, 628];
+    const COL_X = [195, 325, 455, 585, 715, 845, 975];
+    const LEVEL_NAMES = {
+      1: "L1: Baseline",
+      2: "L2: Jump Bridges",
+      3: "L3: Switch Traps",
+      4: "L4: Monochrome"
+    };
+    const WIRE_PALETTE = ["#1d4ed8", "#c2410c", "#7c3aed", "#0f766e", "#be123c"];
+    const MONO_PALETTE = ["#1e293b", "#334155", "#0f172a"];
+
+    let tasks = [];
+    let evaluations = {}; // { modelKey: { isBlind, results: { taskId: {...} } } }
+    let stopFlag = false;
+    let globalOverlay = false;
+    let cardOverlay = {};
+
+    // --- Graph Helper ---
+    function createEmptyCircuit(pwrRow, level) {
+      return {
+        level,
+        pwrRow,
+        auxRows: [],
+        H: Array.from({ length: ROWS }, () => Array(COLS - 1).fill(null)),
+        V: Array.from({ length: ROWS - 1 }, () => Array(COLS).fill(null)),
+        nodeType: Array.from({ length: ROWS }, () => Array(COLS).fill(null)), // 'junction' | 'jump' | null
+        switches: []
+      };
+    }
+
+    function nodeStats(c, r, col) {
+      const left = col > 0 && !!c.H[r][col - 1];
+      const right = col < COLS - 1 && !!c.H[r][col];
+      const up = r > 0 && !!c.V[r - 1][col];
+      const down = r < ROWS - 1 && !!c.V[r][col];
+      const h = (left ? 1 : 0) + (right ? 1 : 0);
+      const v = (up ? 1 : 0) + (down ? 1 : 0);
+      return {
+        left, right, up, down, h, v,
+        isEmpty: h === 0 && v === 0,
+        isStraightH: h === 2 && v === 0 && !c.nodeType[r][col],
+        isStraightV: v === 2 && h === 0 && !c.nodeType[r][col]
+      };
+    }
+
+    // Deterministic Self-Avoiding Orthogonal Router (guarantees zero overlaps & clean 90° jumps)
+    function routeWire(circuit, sr, sc, er, ec, opts, rng) {
+      const { isBranch = false, preferCrossings = false } = opts;
+      const pq = [];
+      const bestCost = new Map();
+      const startState = { r: sr, c: sc, dir: "START", cost: 0, path: [{ r: sr, c: sc }] };
+      pq.push(startState);
+      while (pq.length > 0) {
+        pq.sort((a, b) => a.cost - b.cost);
+        const cur = pq.shift();
+        if (cur.r === er && cur.c === ec && cur.path.length > 1) return cur.path;
+
+        const key = `${cur.r},${cur.c},${cur.dir}`;
+        if ((bestCost.get(key) ?? Infinity) < cur.cost) continue;
+
+        const curStat = nodeStats(circuit, cur.r, cur.c);
+        const moves = shuffle(rng, [
+          { dr: 0, dc: 1, dir: "H" },
+          { dr: 0, dc: -1, dir: "H" },
+          { dr: 1, dc: 0, dir: "V" },
+          { dr: -1, dc: 0, dir: "V" }
+        ]);
+
+        for (const m of moves) {
+          const nr = cur.r + m.dr, nc = cur.c + m.dc;
+          if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+
+          // First step constraints
+          if (cur.dir === "START") {
+            if (isBranch) {
+              if (curStat.isStraightH && m.dir !== "V") continue;
+              if (curStat.isStraightV && m.dir !== "H") continue;
+            }
+          } else {
+            // If currently on a crossing node, MUST continue straight across!
+            if (curStat.isStraightH && m.dir !== "V") continue;
+            if (curStat.isStraightV && m.dir !== "H") continue;
+          }
+
+          // Segment must be unused
+          const segUsed = m.dir === "H"
+            ? !!circuit.H[cur.r][Math.min(cur.c, nc)]
+            : !!circuit.V[Math.min(cur.r, nr)][cur.c];
+          if (segUsed) continue;
+
+          // Prevent self-intersection within this wire
+          if (cur.path.some(p => p.r === nr && p.c === nc)) continue;
+
+          const nextStat = nodeStats(circuit, nr, nc);
+          const isTarget = (nr === er && nc === ec);
+          let stepCost = 1.0 + rng() * 0.25;
+
+          if (isTarget) {
+            if (!nextStat.isEmpty) continue;
+          } else {
+            if (nextStat.isEmpty) {
+              if (cur.dir !== "START" && cur.dir !== m.dir) stepCost += 0.35;
+            } else if (m.dir === "V" && nextStat.isStraightH) {
+              // Clean vertical jump over horizontal wire
+              stepCost = preferCrossings ? 0.25 : 0.9;
+            } else if (m.dir === "H" && nextStat.isStraightV) {
+              // Clean horizontal jump over vertical wire
+              stepCost = preferCrossings ? 0.25 : 0.9;
+            } else {
+              continue;
+            }
+          }
+
+          const nCost = cur.cost + stepCost;
+          const nKey = `${nr},${nc},${m.dir}`;
+          if (nCost < (bestCost.get(nKey) ?? Infinity)) {
+            bestCost.set(nKey, nCost);
+            pq.push({ r: nr, c: nc, dir: m.dir, cost: nCost, path: [...cur.path, { r: nr, c: nc }] });
+          }
+        }
+      }
+      return null;
+    }
+
+    function commitPath(circuit, path, color, isBranch) {
+      const hSegs = [];
+      for (let i = 0; i < path.length - 1; i++) {
+        const a = path[i], b = path[i + 1];
+        if (a.r === b.r) {
+          const c = Math.min(a.c, b.c);
+          circuit.H[a.r][c] = { color, sw: null };
+          hSegs.push({ r: a.r, c });
+        } else {
+          const r = Math.min(a.r, b.r);
+          circuit.V[r][a.c] = { color };
+        }
+      }
+      if (isBranch) {
+        circuit.nodeType[path[0].r][path[0].c] = "junction";
+      }
+      for (let i = 1; i < path.length - 1; i++) {
+        const p = path[i];
+        const st = nodeStats(circuit, p.r, p.c);
+        if (st.h === 2 && st.v === 2) {
+          circuit.nodeType[p.r][p.c] = "jump";
+        }
+      }
+      return hSegs;
+    }
+
+    // --- 100% Independent Deterministic BFS Electrical Continuity Solver ---
+    function solveCircuit(circuit, opts = {}) {
+      const { ignoreJumps = false, ignoreOpenSwitches = false } = opts;
+      const adj = new Map();
+      const addEdge = (u, v, seg) => {
+        if (!adj.has(u)) adj.set(u, []);
+        if (!adj.has(v)) adj.set(v, []);
+        adj.get(u).push({ to: v, seg });
+        adj.get(v).push({ to: u, seg });
+      };
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS - 1; c++) {
+          const seg = circuit.H[r][c];
+          if (!seg) continue;
+          if (!ignoreOpenSwitches && seg.sw && !seg.sw.closed) continue;
+          addEdge(`${r},${c},H`, `${r},${c + 1},H`, { type: "H", r, c });
+        }
+      }
+      for (let r = 0; r < ROWS - 1; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const seg = circuit.V[r][c];
+          if (!seg) continue;
+          addEdge(`${r},${c},V`, `${r + 1},${c},V`, { type: "V", r, c });
+        }
+      }
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (ignoreJumps || circuit.nodeType[r][c] !== "jump") {
+            addEdge(`${r},${c},H`, `${r},${c},V`, null);
+          }
+        }
+      }
+
+      const start = `${circuit.pwrRow},0,H`;
+      const visited = new Set([start]);
+      const parent = new Map();
+      const q = [start];
+
+      while (q.length > 0) {
+        const u = q.shift();
+        for (const e of (adj.get(u) || [])) {
+          if (!visited.has(e.to)) {
+            visited.add(e.to);
+            parent.set(e.to, { from: u, seg: e.seg });
+            q.push(e.to);
+          }
+        }
+      }
+
+      const outputs = [];
+      const paths = {};
+      for (const out of OUT_META) {
+        const goal = `${out.row},${COLS - 1},H`;
+        if (visited.has(goal)) {
+          outputs.push(out.id);
+          const segs = [];
+          const nodes = new Set();
+          let cur = goal;
+          while (cur) {
+            const [rr, cc] = cur.split(",").map(Number);
+            nodes.add(`${rr},${cc}`);
+            const p = parent.get(cur);
+            if (p && p.seg) segs.push(p.seg);
+            cur = p ? p.from : null;
+          }
+          let junctionCount = 0;
+          nodes.forEach(nk => {
+            const [rr, cc] = nk.split(",").map(Number);
+            if (circuit.nodeType[rr][cc] === "junction") junctionCount++;
+          });
+          paths[out.id] = { segs: segs.reverse(), junctionCount };
+        }
+      }
+      return { outputs, paths };
+    }
+
+    function countFeatures(circuit) {
+      let jumps = 0, junctions = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (circuit.nodeType[r][c] === "jump") jumps++;
+          if (circuit.nodeType[r][c] === "junction") junctions++;
+        }
+      }
+      return { jumps, junctions };
+    }
+
+    // --- Build Validated Task for Level 1..4 ---
+    function generateSingleTask(level, idx, template, rng) {
+      const palette = level === 4 ? MONO_PALETTE : WIRE_PALETTE;
+      const minJumps = [0, 0, 2, 3, 4][level];
+      const minJunctions = [0, 0, 1, 1, 2][level];
+
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const pwrRow = pick(rng, [1, 2, 3]);
+        const targetOut = pick(rng, OUT_META);
+        const c = createEmptyCircuit(pwrRow, level);
+        let swCounter = 1;
+
+        // 1. Construct monotonic main path from (pwrRow, 0) to (targetOut.row, 6)
+        const jogCols = level === 1 ? [pick(rng, [2, 3, 4])] : [1, 3, 5];
+        let curR = pwrRow, curC = 0;
+        const mainPath = [{ r: curR, c: curC }];
+        for (const jc of jogCols) {
+          while (curC < jc) { curC++; mainPath.push({ r: curR, c: curC }); }
+          const nextR = jc === jogCols[jogCols.length - 1]
+            ? targetOut.row
+            : pick(rng, [0, 1, 2, 3, 4].filter(r => r !== curR));
+          while (curR !== nextR) { curR += (nextR > curR ? 1 : -1); mainPath.push({ r: curR, c: curC }); }
+        }
+        while (curC < COLS - 1) { curC++; mainPath.push({ r: curR, c: curC }); }
+
+        const mainHSegs = commitPath(c, mainPath, palette[0], false);
+
+        // Place CLOSED switches on main path (1 for L1-2, 2 for L3-4)
+        const closedCount = level >= 3 ? 2 : 1;
+        const pickedClosed = shuffle(rng, mainHSegs).slice(0, Math.min(closedCount, mainHSegs.length));
+        for (const s of pickedClosed) {
+          const sw = { id: `SW-${swCounter++}`, closed: true, r: s.r, c: s.c };
+          c.H[s.r][s.c].sw = sw;
+          c.switches.push(sw);
+        }
+
+        // 2. Add T-junction branches with OPEN switches toward decoy outputs
+        const branchTarget = level === 1 ? (template === "topology" ? 1 : 0) : (level === 2 ? 1 : 2);
+        const decoyOuts = shuffle(rng, OUT_META.filter(o => o.id !== targetOut.id));
+        let usedOuts = new Set([targetOut.row]);
+
+        for (let b = 0; b < branchTarget && decoyOuts.length > 0; b++) {
+          const candNodes = shuffle(rng, mainPath.filter(p => p.c >= 1 && p.c <= 4 && nodeStats(c, p.r, p.c).isStraightH));
+          const dOut = decoyOuts.shift();
+          let routed = null;
+          for (const cn of candNodes) {
+            const p = routeWire(c, cn.r, cn.c, dOut.row, COLS - 1, { isBranch: true, preferCrossings: level >= 3 }, rng);
+            if (p) { routed = p; break; }
+          }
+          if (routed) {
+            const bHSegs = commitPath(c, routed, palette[(b + 1) % palette.length], true);
+            if (bHSegs.length > 0) {
+              const s = pick(rng, bHSegs);
+              const sw = { id: `SW-${swCounter++}`, closed: false, r: s.r, c: s.c };
+              c.H[s.r][s.c].sw = sw;
+              c.switches.push(sw);
+              usedOuts.add(dOut.row);
+            }
+          }
+        }
+
+        // 3. Add AUX crossing decoy wires (Levels 2-4) to build Jump Bridges
+        const auxTarget = level === 1 ? 0 : (level === 2 ? 1 : 2);
+        const freeLeftRows = shuffle(rng, [0, 1, 2, 3, 4].filter(r => r !== pwrRow));
+        const freeRightRows = shuffle(rng, [0, 1, 2, 3, 4].filter(r => !usedOuts.has(r)));
+
+        for (let a = 0; a < auxTarget && freeLeftRows.length > 0 && freeRightRows.length > 0; a++) {
+          const ar = freeLeftRows.shift();
+          const er = freeRightRows.shift();
+          const p = routeWire(c, ar, 0, er, COLS - 1, { isBranch: false, preferCrossings: true }, rng);
+          if (p) {
+            c.auxRows.push(ar);
+            commitPath(c, p, palette[(a + 3) % palette.length], false);
+            usedOuts.add(er);
+          }
+        }
+
+        // 4. Independent BFS Verification & Trap Discovery
+        const normal = solveCircuit(c, { ignoreJumps: false, ignoreOpenSwitches: false });
+        if (normal.outputs.length !== 1 || normal.outputs[0] !== targetOut.id) continue;
+
+        const feats = countFeatures(c);
+        const activeInfo = normal.paths[targetOut.id];
+        if (attempt < 65) {
+          if (feats.jumps < minJumps || feats.junctions < minJunctions) continue;
+          if (template === "topology" && level >= 2 && activeInfo.junctionCount < 1) continue;
+        }
+
+        const leakyJump = solveCircuit(c, { ignoreJumps: true, ignoreOpenSwitches: false });
+        const openTrap = solveCircuit(c, { ignoreJumps: false, ignoreOpenSwitches: true });
+        const jumpBridgeOutputs = leakyJump.outputs.filter(o => !normal.outputs.includes(o));
+        const openSwitchOutputs = openTrap.outputs.filter(o => !normal.outputs.includes(o));
+
+        const taskId = `L${level}_${template === "continuity" ? "trace" : "topo"}_${idx}`;
+        const question = template === "continuity"
+          ? "Using the industrial schematic (OPEN lifted switch blocks power, CLOSED flat switch conducts, arch = non-connected jump, solid dot = connected junction), which single output (OUT-1, OUT-2, OUT-3, or OUT-4) receives power from PWR-1? Reply with ONLY the output ID."
+          : "Trace the energized path from PWR-1 to the single active output. How many connected JUNCTION DOTS (solid circles, NOT jump arches) are passed along that energized path? Reply with ONLY a single integer.";
+
+        const groundTruth = template === "continuity" ? targetOut.id : activeInfo.junctionCount;
+
+        const cleanImg = renderSchematic(c, taskId, level, null);
+        const overlayImg = renderSchematic(c, taskId, level, activeInfo.segs);
+
+        return {
+          task_id: taskId,
+          level,
+          level_name: LEVEL_NAMES[level],
+          template,
+          question,
+          ground_truth: groundTruth,
+          imageDataUrl: cleanImg,
+          overlayDataUrl: overlayImg,
+          stats: { jumps: feats.jumps, junctions: feats.junctions, switches: c.switches.length, active_junctions: activeInfo.junctionCount },
+          traps: { jumpBridgeOutputs, openSwitchOutputs }
+        };
+      }
+      return null;
+    }
+
+    // --- Crisp CAD Canvas Renderer (1200x720) ---
+    function renderSchematic(c, taskId, level, bfsSegs) {
+      const canvas = document.getElementById("workCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = 1200, H = 720;
+      // Blueprint background
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let x = 20; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 96); ctx.lineTo(x, H - 18); ctx.stroke(); }
+      for (let y = 100; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); }
+
+      // Header bar
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, W, 92);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`WIREGUARD CAD SCHEMATIC • ${taskId.toUpperCase()} (${LEVEL_NAMES[level]})`, 28, 34);
+
+      // Self-contained visual symbol legend
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(28, 48, W - 56, 32);
+      ctx.font = "bold 13px system-ui, sans-serif";
+      ctx.fillStyle = "#cbd5e1";
+
+      // Legend 1: Junction Dot
+      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(54, 64, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e2e8f0"; ctx.fillText("Connected Junction Dot", 70, 69);
+
+      // Legend 2: Jump Bridge
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(265, 53); ctx.lineTo(265, 75); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.beginPath(); ctx.moveTo(247, 64); ctx.lineTo(256, 64); ctx.arc(265, 64, 9, Math.PI, 0, false); ctx.lineTo(283, 64); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.fillText("Non-Connected Jump Arch", 294, 69);
+
+      // Legend 3: Closed Switch
+      ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(502, 64); ctx.lineTo(540, 64); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(508, 64, 3.5, 0, Math.PI * 2); ctx.arc(534, 64, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e2e8f0"; ctx.fillText("CLOSED Switch (Conducts)", 552, 69);
+
+      // Legend 4: Open Switch
+      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(772, 64); ctx.lineTo(798, 52); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(772, 64, 3.5, 0, Math.PI * 2); ctx.arc(804, 64, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e2e8f0"; ctx.fillText("OPEN Switch (Blocks Power)", 816, 69);
+
+      // Optional BFS Path Neon Under-Glow
+      if (bfsSegs && bfsSegs.length) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(34, 197, 94, 0.42)";
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        for (const s of bfsSegs) {
+          ctx.beginPath();
+          if (s.type === "H") {
+            ctx.moveTo(COL_X[s.c], ROW_Y[s.r]); ctx.lineTo(COL_X[s.c + 1], ROW_Y[s.r]);
+          } else {
+            ctx.moveTo(COL_X[s.c], ROW_Y[s.r]); ctx.lineTo(COL_X[s.c], ROW_Y[s.r + 1]);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw Vertical Wires first
+      ctx.lineCap = "round";
+      for (let r = 0; r < ROWS - 1; r++) {
+        for (let col = 0; col < COLS; col++) {
+          const seg = c.V[r][col];
+          if (!seg) continue;
+          ctx.strokeStyle = seg.color;
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(COL_X[col], ROW_Y[r]);
+          ctx.lineTo(COL_X[col], ROW_Y[r + 1]);
+          ctx.stroke();
+        }
+      }
+
+      // Draw Horizontal Wires (trimming around jump bridges & switches)
+      const JUMP_R = 14;
+      for (let r = 0; r < ROWS; r++) {
+        for (let col = 0; col < COLS - 1; col++) {
+          const seg = c.H[r][col];
+          if (!seg) continue;
+          const x1 = COL_X[col] + (c.nodeType[r][col] === "jump" ? JUMP_R : 0);
+          const x2 = COL_X[col + 1] - (c.nodeType[r][col + 1] === "jump" ? JUMP_R : 0);
+          const y = ROW_Y[r];
+
+          ctx.strokeStyle = seg.color;
+          ctx.lineWidth = 4.5;
+          if (!seg.sw) {
+            ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+          } else {
+            const mx = (COL_X[col] + COL_X[col + 1]) / 2;
+            const swHalf = 22;
+            ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(mx - swHalf, y); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(mx + swHalf, y); ctx.lineTo(x2, y); ctx.stroke();
+
+            // Switch blade (unmistakable lifted vs flat)
+            const isMono = level === 4;
+            if (seg.sw.closed) {
+              ctx.strokeStyle = isMono ? "#0f172a" : "#16a34a";
+              ctx.lineWidth = 5.5;
+              ctx.beginPath(); ctx.moveTo(mx - swHalf, y); ctx.lineTo(mx + swHalf, y); ctx.stroke();
+            } else {
+              // White cutout behind open gap
+              ctx.fillStyle = "#f8fafc";
+              ctx.fillRect(mx - swHalf, y - 30, swHalf * 2, 34);
+              ctx.strokeStyle = isMono ? "#0f172a" : "#dc2626";
+              ctx.lineWidth = 5;
+              ctx.beginPath(); ctx.moveTo(mx - swHalf, y); ctx.lineTo(mx + swHalf - 6, y - 26); ctx.stroke();
+            }
+
+            // Switch terminal rings
+            for (const tx of [mx - swHalf, mx + swHalf]) {
+              ctx.fillStyle = "#ffffff";
+              ctx.strokeStyle = "#0f172a";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(tx, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+
+            // Crisp Switch Label pill
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(seg.sw.id, mx, y + 22);
+          }
+        }
+      }
+
+      // Draw Jump Arches on top of vertical crossings
+      for (let r = 0; r < ROWS; r++) {
+        for (let col = 0; col < COLS; col++) {
+          if (c.nodeType[r][col] !== "jump") continue;
+          const x = COL_X[col], y = ROW_Y[r];
+          const hColor = c.H[r][col]?.color || c.H[r][col - 1]?.color || "#0f172a";
+          // Crisp white halo for razor-sharp separation
+          ctx.strokeStyle = "#f8fafc";
+          ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.arc(x, y, JUMP_R, Math.PI, 0, false); ctx.stroke();
+          // Arch stroke
+          ctx.strokeStyle = hColor;
+          ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.arc(x, y, JUMP_R, Math.PI, 0, false); ctx.stroke();
+        }
+      }
+
+      // Draw Connected Junction Dots on top
+      for (let r = 0; r < ROWS; r++) {
+        for (let col = 0; col < COLS; col++) {
+          if (c.nodeType[r][col] !== "junction") continue;
+          const x = COL_X[col], y = ROW_Y[r];
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(x, y, 10.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath(); ctx.arc(x, y, 8.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Left Rail Inputs (PWR-1 + AUX standby)
+      const drawPort = (x, y, w, h, bg, border, title, sub, textCol = "#ffffff") => {
+        ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(x, y - h / 2, w, h, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = textCol; ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
+        ctx.fillText(title, x + w / 2, y - 3);
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText(sub, x + w / 2, y + 15);
+      };
+
+      // PWR-1 connector + box
+      const py = ROW_Y[c.pwrRow];
+      ctx.strokeStyle = c.H[c.pwrRow][0]?.color || "#0f172a"; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(158, py); ctx.lineTo(COL_X[0], py); ctx.stroke();
+      drawPort(24, py, 134, 54, "#15803d", "#052e16", "PWR-1", "24V ACTIVE");
+
+      // AUX connectors
+      c.auxRows.forEach((ar, i) => {
+        const ay = ROW_Y[ar];
+        ctx.strokeStyle = c.H[ar][0]?.color || "#475569"; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(158, ay); ctx.lineTo(COL_X[0], ay); ctx.stroke();
+        drawPort(24, ay, 134, 50, "#e2e8f0", "#64748b", `AUX-${i + 1}`, "0V STANDBY", "#334155");
+      });
+
+      // Right Rail Outputs (OUT-1..OUT-4)
+      for (const out of OUT_META) {
+        const oy = ROW_Y[out.row];
+        const leftSeg = c.H[out.row][COLS - 2];
+        const upSeg = out.row > 0 ? c.V[out.row - 1][COLS - 1] : null;
+        const dnSeg = out.row < ROWS - 1 ? c.V[out.row][COLS - 1] : null;
+        const connectedColor = leftSeg?.color || upSeg?.color || dnSeg?.color;
+        if (connectedColor) {
+          ctx.strokeStyle = connectedColor; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.moveTo(COL_X[COLS - 1], oy); ctx.lineTo(1038, oy); ctx.stroke();
+        }
+        drawPort(1038, oy, 138, 54, "#0f172a", "#334155", out.id, out.name);
+      }
+
+      return canvas.toDataURL("image/png");
+    }
+
+    // --- Deterministic Verifier & Failure Taxonomy ---
+    function verifyAndClassify(task, rawText) {
+      const text = String(rawText || "").toUpperCase();
+      let pred = null, is_correct = false;
+
+      if (task.template === "continuity") {
+        const matches = [...text.matchAll(/OUT[\s\-]?([1-4])/g)];
+        if (matches.length > 0) {
+          pred = `OUT-${matches[matches.length - 1][1]}`;
+        } else if (/\bNONE\b/.test(text)) {
+          pred = "NONE";
+        }
+        is_correct = (pred === task.ground_truth);
+      } else {
+        const nums = text.match(/\d+/g);
+        if (nums && nums.length > 0) {
+          pred = parseInt(nums[nums.length - 1], 10);
+        }
+        is_correct = (pred === task.ground_truth);
+      }
+
+      let failure_tag = null;
+      if (!is_correct) {
+        if (pred === null) failure_tag = "Format / Hallucination";
+        else if (task.template === "topology") failure_tag = "Junction vs Jump Miscount";
+        else if (task.traps.openSwitchOutputs.includes(pred)) failure_tag = "Open-Switch Trap";
+        else if (task.traps.jumpBridgeOutputs.includes(pred)) failure_tag = "Jump-Bridge Confusion";
+        else if (task.level === 4) failure_tag = "Monochrome Trace Drift";
+        else failure_tag = "Multi-Hop Trace Drift";
+      }
+      return { pred, is_correct, failure_tag };
+    }
+
+    // --- Suite Generation ---
+    function generateSuite() {
+      const seed = parseInt(document.getElementById("seedInput").value, 10) || 2026;
+      const perLevel = parseInt(document.getElementById("perLevelInput").value, 10) || 5;
+      const rng = createRNG(seed);
+
+      tasks = [];
+      evaluations = {};
+      cardOverlay = {};
+
+      for (let lvl = 1; lvl <= 4; lvl++) {
+        for (let i = 1; i <= perLevel; i++) {
+          // 60% continuity tracing, 40% topology discrimination
+          const template = (i % 5 === 0 || i % 5 === 3) ? "topology" : "continuity";
+          const t = generateSingleTask(lvl, i, template, rng);
+          if (t) tasks.push(t);
+        }
+      }
+
+      document.getElementById("genBadge").textContent = `${tasks.length} tasks ready`;
+      document.getElementById("evalVisionBtn").disabled = false;
+      document.getElementById("evalBlindBtn").disabled = false;
+      document.getElementById("dlTasksBtn").disabled = false;
+      document.getElementById("dlResultsBtn").disabled = true;
+      document.getElementById("dlChartBtn").disabled = true;
+      document.getElementById("progressBar").style.width = "0%";
+      document.getElementById("evalStatus").textContent = "Ready";
+      updateDashboard();
+      renderTasks();
+    }
+
+    // --- Gemini REST API Caller ---
+    async function callGemini(apiKey, model, task, isBlind) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [];
+      if (!isBlind) {
+        parts.push({ inline_data: { mime_type: "image/png", data: task.imageDataUrl.split(",")[1] } });
+        parts.push({ text: task.question + " Output ONLY the final answer with no explanation." });
+      } else {
+        parts.push({ text: task.question + " (No schematic image is provided; answer using only this text.) Output ONLY the final answer." });
+      }
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return (data.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        }
+        if (res.status === 429 && attempt === 0) {
+          document.getElementById("evalLog").textContent = `Rate limit (429) on ${task.task_id}, waiting 15s...`;
+          await new Promise(r => setTimeout(r, 15000));
+          continue;
+        }
+        const err = await res.text();
+        throw new Error(`HTTP ${res.status}: ${err.slice(0, 110)}`);
+      }
+    }
+
+    async function runEvaluation(isBlind) {
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const model = document.getElementById("modelInput").value;
+      if (!apiKey) { alert("Please paste your Gemini API Key first."); return; }
+
+      const runKey = isBlind ? `BLIND (${model})` : model;
+      evaluations[runKey] = { model, isBlind, results: {} };
+
+    stopFlag = false;
+      document.getElementById("evalVisionBtn").disabled = true;
+      document.getElementById("evalBlindBtn").disabled = true;
+      document.getElementById("generateBtn").disabled = true;
+      document.getElementById("stopBtn").classList.remove("hidden");
+
+      for (let i = 0; i < tasks.length; i++) {
+        if (stopFlag) break;
+        const t = tasks[i];
+        document.getElementById("evalStatus").textContent = `${i + 1}/${tasks.length}`;
+        document.getElementById("evalLog").textContent = `[${runKey}] Evaluating ${t.task_id}...`;
+
+        try {
+          const raw = await callGemini(apiKey, model, t, isBlind);
+          const v = verifyAndClassify(t, raw);
+          evaluations[runKey].results[t.task_id] = { model_raw: raw, ...v, error: null };
+        } catch (e) {
+          evaluations[runKey].results[t.task_id] = { model_raw: "", pred: null, is_correct: false, failure_tag: "API Error", error: e.message };
+        }
+
+        document.getElementById("progressBar").style.width = `${Math.round(((i + 1) / tasks.length) * 100)}%`;
+        updateDashboard();
+        renderTasks();
+
+        if (i < tasks.length - 1 && !stopFlag) {
+          await new Promise(r => setTimeout(r, isBlind ? 2500 : 4500));
+        }
+      }
+
+      document.getElementById("evalVisionBtn").disabled = false;
+      document.getElementById("evalBlindBtn").disabled = false;
+      document.getElementById("generateBtn").disabled = false;
+      document.getElementById("stopBtn").classList.add("hidden");
+      document.getElementById("evalStatus").textContent = stopFlag ? "Stopped" : "Done";
+      document.getElementById("evalLog").textContent = stopFlag ? "Stopped early." : `${runKey} complete! Run another model or export reports.`;
+      document.getElementById("dlResultsBtn").disabled = false;
+      document.getElementById("dlChartBtn").disabled = false;
+    }
+
+    // --- Dashboard Analytics ---
+    function updateDashboard() {
+      const keys = Object.keys(evaluations);
+      const cardsEl = document.getElementById("modelCards");
+      const decayEl = document.getElementById("decayTable");
+      const taxEl = document.getElementById("taxonomyBars");
+
+      if (!keys.length) {
+        cardsEl.innerHTML = `<div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 col-span-2 sm:col-span-4 text-xs text-slate-500">Run Vision Model & Blind Text-Only Baseline to populate head-to-head metrics.</div>`;
+        decayEl.innerHTML = "No evaluations run yet.";
+        taxEl.innerHTML = "No vision errors recorded yet.";
+        return;
+      }
+
+      cardsEl.innerHTML = keys.map(k => {
+        const resArr = Object.values(evaluations[k].results);
+        const pass = resArr.filter(r => r.is_correct).length;
+        const pct = resArr.length ? ((pass / resArr.length) * 100).toFixed(1) : "0.0";
+        const accent = evaluations[k].isBlind ? "text-violet-400" : (parseFloat(pct) < 60 ? "text-rose-400" : "text-emerald-400");
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+            <div class="text-[11px] font-mono text-slate-400 truncate">${k}</div>
+            <div class="text-xl font-bold font-mono ${accent} mt-0.5">${pct}%</div>
+            <div class="text-[10px] text-slate-500">${pass}/${resArr.length} passed</div>
+          </div>`;
+      }).join("");
+
+      // Decay Table by Level
+      let tableHtml = `<div class="overflow-x-auto"><table class="w-full text-left font-mono text-[11px]"><thead class="text-slate-400 border-b border-slate-800"><tr><th class="py-1.5 pr-2">Model</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th></tr></thead><tbody>`;
+      for (const k of keys) {
+        const cols = [1, 2, 3, 4].map(lvl => {
+          const sub = tasks.filter(t => t.level === lvl && evaluations[k].results[t.task_id]);
+          if (!sub.length) return "--";
+          const p = sub.filter(t => evaluations[k].results[t.task_id].is_correct).length;
+          return `${Math.round((p / sub.length) * 100)}%`;
+        });
+        tableHtml += `<tr class="border-b border-slate-800/60"><td class="py-1.5 pr-2 text-slate-200 truncate max-w-[130px]">${k}</td>${cols.map(v => `<td class="py-1.5 text-slate-300">${v}</td>`).join("")}</tr>`;
+      }
+      tableHtml += `</tbody></table></div>`;
+      decayEl.innerHTML = tableHtml;
+
+      // Failure Taxonomy across Vision models
+      const counts = {};
+      let totalErr = 0;
+      for (const k of keys) {
+        if (evaluations[k].isBlind) continue;
+        for (const r of Object.values(evaluations[k].results)) {
+          if (!r.is_correct && r.failure_tag) {
+            counts[r.failure_tag] = (counts[r.failure_tag] || 0) + 1;
+            totalErr++;
+          }
+        }
+      }
+      if (!totalErr) {
+        taxEl.innerHTML = `<p class="text-slate-500">No vision model errors recorded yet.</p>`;
+      } else {
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        taxEl.innerHTML = sorted.map(([tag, cnt]) => {
+          const pct = Math.round((cnt / totalErr) * 100);
+          return `
+            <div>
+              <div class="flex justify-between mb-0.5"><span class="text-slate-300">${tag}</span><span class="font-mono text-rose-300">${cnt} (${pct}%)</span></div>
+              <div class="w-full bg-slate-800 rounded-full h-2"><div class="bg-rose-500 h-2 rounded-full" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    // --- Task Cards ---
+    function renderTasks() {
+      const lvlF = document.getElementById("levelFilter").value;
+      const stF = document.getElementById("statusFilter").value;
+      const evalKeys = Object.keys(evaluations);
+      const latestVisionKey = evalKeys.filter(k => !evaluations[k].isBlind).slice(-1)[0] || evalKeys[0];
+
+      const filtered = tasks.filter(t => {
+        if (lvlF !== "all" && String(t.level) !== lvlF) return false;
+        if (stF !== "all" && latestVisionKey) {
+          const r = evaluations[latestVisionKey]?.results[t.task_id];
+          if (!r) return false;
+          if (stF === "pass" && !r.is_correct) return false;
+          if (stF === "fail" && r.is_correct) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("taskGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="panel rounded-xl p-6 text-center text-sm text-slate-400 md:col-span-2">No tasks match filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const showOv = cardOverlay[t.task_id] ?? globalOverlay;
+        const imgSrc = showOv ? t.overlayDataUrl : t.imageDataUrl;
+
+        let evalRows = "";
+        if (evalKeys.length) {
+          evalRows = `<div class="space-y-1 pt-2 border-t border-slate-800 text-[11px] font-mono">` + evalKeys.map(k => {
+            const r = evaluations[k].results[t.task_id];
+            if (!r) return "";
+            const pill = r.is_correct
+              ? `<span class="text-emerald-400 font-bold">PASS</span>`
+              : `<span class="text-rose-400 font-bold">FAIL</span> <span class="text-amber-300">[${r.failure_tag}]</span>`;
+            return `<div class="flex flex-wrap justify-between gap-1"><span class="text-slate-400">${k}: <b class="text-white">${r.pred ?? 'ERR'}</b></span><span>${pill}</span></div>`;
+          }).join("") + `</div>`;
+        }
+
+        return `
+          <article class="panel rounded-xl overflow-hidden flex flex-col">
+            <img src="${imgSrc}" alt="${t.task_id}" class="w-full bg-white border-b border-slate-800" />
+            <div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono text-cyan-400">${t.task_id} • ${t.level_name}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-300">GT: ${t.ground_truth}</span>
+                </div>
+                <p class="text-xs text-slate-200 leading-relaxed">${t.question}</p>
+                <div class="text-[10px] font-mono text-slate-500">Jumps: ${t.stats.jumps} | Junctions: ${t.stats.junctions} | Switches: ${t.stats.switches}</div>
+              </div>
+              <div class="space-y-2">
+                ${evalRows}
+                <div class="flex items-center justify-between pt-1">
+                  <button onclick="toggleCardOverlay('${t.task_id}')" class="text-[11px] font-mono px-2 py-1 rounded chip ${showOv ? 'text-emerald-300 border-emerald-500/50' : 'text-slate-300'}">
+                    ${showOv ? 'Hide BFS Path' : 'Show Verified BFS Path'}
+                  </button>
+                  <a href="${t.imageDataUrl}" download="${t.task_id}.png" class="text-[11px] text-slate-400 hover:text-cyan-300 underline">Download PNG</a>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+           }
+    window.toggleCardOverlay = (id) => {
+      const cur = cardOverlay[id] ?? globalOverlay;
+      cardOverlay[id] = !cur;
+      renderTasks();
+    };
+
+    // --- Pitch-Deck High-Res Export PNG (1400x760) ---
+    function downloadBenchmarkPNG() {
+      const ec = document.getElementById("exportCanvas");
+      const ex = ec.getContext("2d");
+      const W = 1400, H = 760;
+
+      ex.fillStyle = "#090d16"; ex.fillRect(0, 0, W, H);
+      ex.fillStyle = "#ffffff"; ex.font = "bold 32px system-ui, sans-serif";
+      ex.fillText("WireGuard — Visual Task Factory Benchmark Report", 48, 62);
+      ex.fillStyle = "#94a3b8"; ex.font = "17px monospace";
+      ex.fillText(`Seed: ${document.getElementById("seedInput").value}  |  Tasks: ${tasks.length}  |  Independent BFS Verification  |  Team Arptech`, 48, 94);
+
+      // Left Panel: Difficulty-Ladder Decay Line Chart
+      const lx = 56, ly = 155, lw = 640, lh = 460;
+      ex.fillStyle = "#111827"; ex.strokeStyle = "#1f2937"; ex.lineWidth = 2;
+      ex.fillRect(lx, ly, lw, lh); ex.strokeRect(lx, ly, lw, lh);
+      ex.fillStyle = "#38bdf8"; ex.font = "bold 18px system-ui, sans-serif";
+      ex.fillText("Difficulty-Ladder Accuracy Decay (Level 1 → Level 4)", lx + 24, ly + 36);
+
+      const px = lx + 65, py = ly + 72, pw = lw - 100, ph = lh - 135;
+      for (let v = 0; v <= 100; v += 25) {
+        const y = py + ph - (v / 100) * ph;
+        ex.strokeStyle = "#1e293b"; ex.lineWidth = 1;
+        ex.beginPath(); ex.moveTo(px, y); ex.lineTo(px + pw, y); ex.stroke();
+        ex.fillStyle = "#94a3b8"; ex.font = "13px monospace"; ex.textAlign = "right";
+        ex.fillText(v + "%", px - 10, y + 4);
+      }
+      ex.textAlign = "center";
+      ["L1: Base", "L2: Jumps", "L3: Traps", "L4: Mono"].forEach((lbl, i) => {
+        const x = px + (i / 3) * pw;
+        ex.fillStyle = "#cbd5e1"; ex.font = "bold 13px system-ui, sans-serif";
+        ex.fillText(lbl, x, py + ph + 28);
+      });
+
+      const lineColors = ["#10b981", "#38bdf8", "#f59e0b", "#a78bfa", "#fb7185"];
+      const keys = Object.keys(evaluations);
+      keys.forEach((k, idx) => {
+        const col = evaluations[k].isBlind ? "#a78bfa" : lineColors[idx % lineColors.length];
+        ex.strokeStyle = col; ex.lineWidth = 4;
+        ex.setLineDash(evaluations[k].isBlind ? [8, 6] : []);
+        ex.beginPath();
+        const pts = [];
+        for (let lvl = 1; lvl <= 4; lvl++) {
+          const sub = tasks.filter(t => t.level === lvl && evaluations[k].results[t.task_id]);
+          const pct = sub.length ? (sub.filter(t => evaluations[k].results[t.task_id].is_correct).length / sub.length) * 100 : 0;
+          const x = px + ((lvl - 1) / 3) * pw;
+          const y = py + ph - (pct / 100) * ph;
+          pts.push({ x, y, pct });
+          if (lvl === 1) ex.moveTo(x, y); else ex.lineTo(x, y);
+        }
+        ex.stroke(); ex.setLineDash([]);
+        pts.forEach(p => {
+          ex.fillStyle = col; ex.beginPath(); ex.arc(p.x, p.y, 6, 0, Math.PI * 2); ex.fill();
+        });
+        // Legend item at bottom of left panel
+        ex.fillStyle = col; ex.fillRect(lx + 24 + (idx % 2) * 305, ly + lh - 34 + Math.floor(idx / 2) * 18, 16, 4);
+        ex.fillStyle = "#e2e8f0"; ex.font = "12px monospace"; ex.textAlign = "left";
+        ex.fillText(k, lx + 46 + (idx % 2) * 305, ly + lh - 28 + Math.floor(idx / 2) * 18);
+      });
+
+      // Right Panel: Failure Taxonomy
+      const rx = 730, ry = 155, rw = 614, rh = 460;
+      ex.fillStyle = "#111827"; ex.strokeStyle = "#1f2937"; ex.lineWidth = 2;
+      ex.fillRect(rx, ry, rw, rh); ex.strokeRect(rx, ry, rw, rh);
+      ex.fillStyle = "#fb7185"; ex.font = "bold 18px system-ui, sans-serif"; ex.textAlign = "left";
+      ex.fillText("Automated Failure Taxonomy (Vision Models)", rx + 24, ry + 36);
+
+      const counts = {}; let totalErr = 0;
+      for (const k of keys) {
+        if (evaluations[k].isBlind) continue;
+        for (const r of Object.values(evaluations[k].results)) {
+          if (!r.is_correct && r.failure_tag) { counts[r.failure_tag] = (counts[r.failure_tag] || 0) + 1; totalErr++; }
+        }
+      }
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (!sorted.length) {
+        ex.fillStyle = "#64748b"; ex.font = "16px system-ui, sans-serif";
+        ex.fillText("No vision errors recorded.", rx + 24, ry + 110);
+      } else {
+        sorted.slice(0, 6).forEach(([tag, cnt], i) => {
+          const pct = Math.round((cnt / totalErr) * 100);
+          const y = ry + 90 + i * 58;
+          ex.fillStyle = "#e2e8f0"; ex.font = "bold 15px system-ui, sans-serif";
+          ex.fillText(tag, rx + 24, y);
+          ex.fillStyle = "#1e293b"; ex.fillRect(rx + 24, y + 10, rw - 150, 22);
+          ex.fillStyle = "#f43f5e"; ex.fillRect(rx + 24, y + 10, ((rw - 150) * pct) / 100, 22);
+          ex.fillStyle = "#fda4af"; ex.font = "bold 15px monospace";
+          ex.fillText(`${cnt} (${pct}%)`, rx + rw - 115, y + 26);
+        });
+      }
+
+      // Footer
+      ex.fillStyle = "#64748b"; ex.font = "15px monospace"; ex.textAlign = "left";
+      ex.fillText("Innodata Frontier AI Hackathon 2026 • Track 2: Visual Task Factory • WireGuard Industrial Schematics", 48, 705);
+
+      const a = document.createElement("a");
+      a.href = ec.toDataURL("image/png");
+      a.download = "benchmark_summary.png";
+      a.click();
+    }
+
+    function downloadJSON(filename, obj) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    // --- Event Wiring ---
+    document.getElementById("generateBtn").addEventListener("click", generateSuite);
+    document.getElementById("evalVisionBtn").addEventListener("click", () => runEvaluation(false));
+    document.getElementById("evalBlindBtn").addEventListener("click", () => runEvaluation(true));
+    document.getElementById("stopBtn").addEventListener("click", () => { stopFlag = true; });
+    document.getElementById("levelFilter").addEventListener("change", renderTasks);
+    document.getElementById("statusFilter").addEventListener("change", renderTasks);
+    document.getElementById("globalOverlayBtn").addEventListener("click", () => {
+      globalOverlay = !globalOverlay;
+      cardOverlay = {};
+      const btn = document.getElementById("globalOverlayBtn");
+      btn.textContent = `Overlay BFS Path: ${globalOverlay ? "ON" : "OFF"}`;
+      renderTasks();
+    });
+
+    document.getElementById("dlTasksBtn").addEventListener("click", () => {
+      const clean = tasks.map(({ imageDataUrl, overlayDataUrl, ...rest }) => rest);
+      downloadJSON("tasks.json", { seed: parseInt(document.getElementById("seedInput").value, 10), count: clean.length, tasks: clean });
+    });
+    document.getElementById("dlResultsBtn").addEventListener("click", () => {
+      downloadJSON("evaluation_results.json", { seed: parseInt(document.getElementById("seedInput").value, 10), evaluations });
+    });
+    document.getElementById("dlChartBtn").addEventListener("click", downloadBenchmarkPNG);
+  </script>
+</body>
+</html>
